@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta name="google-site-verification" content="PorehqCRg5NrBsVYUgPfuvt_CvtC6CRhT_uTnqxITfI" />
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OmniForge Studio — Watermark Remover, URL Media Extractor &amp; All-Format File Converter</title>
+  <meta name="description" content="Free online AI Watermark & Object Remover, URL to Video/Music/Image extractor, and client-side All-Format Converter (MP4, WebM, MP3, WAV, PNG, JPG, WebP, BMP, ICO, PDF, JSON, CSV, ZIP) with interactive Three.js 3D motion graphics." />
+  <meta name="keywords" content="watermark remover online, remove watermark from photo, mp4 to mp3 converter, png to webp pdf ico converter, url media downloader, zip creator online" />
+  <link rel="stylesheet" href="styles.css" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "OmniForge Studio",
+    "applicationCategory": "MultimediaApplication",
+    "operatingSystem": "Web",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+  }
+  </script>
+  <script defer src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.19.2/dist/ort.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js"></script>
+  <script defer src="ads-config.js"></script>
+  <script defer src="ad-bridge.js"></script>
+</head>
+<body>
+  <!-- Real-Time Three.js 3D Interactive Scene + Shockwave Particle Overlay -->
+  <canvas id="bg-3d-canvas" aria-hidden="true"></canvas>
+  <canvas id="fx-canvas" aria-hidden="true"></canvas>
+
+  <div id="loader-overlay" class="loader-overlay hidden" role="status" aria-live="polite">
+    <div class="reactor-wrap">
+      <svg class="reactor-svg" viewBox="0 0 156 156">
+        <circle class="ring r-track" cx="78" cy="78" r="60" />
+        <circle id="loader-ring-prog" class="ring r-prog" cx="78" cy="78" r="60" />
+        <circle class="ring r1" cx="78" cy="78" r="46" />
+        <circle class="ring r2" cx="78" cy="78" r="32" />
+      </svg>
+      <div id="loader-pct" class="loader-pct">0%</div>
+    </div>
+    <h3 id="loader-title" style="margin:0;">Initializing Engine</h3>
+    <div class="prog-track"><div id="loader-bar" class="prog-fill"></div></div>
+    <p id="loader-sub" class="muted" style="margin:0;">Preparing...</p>
+    <div class="stage-row">
+      <span id="st-0" class="st-chip on">1. Prepare</span>
+      <span id="st-1" class="st-chip">2. Neural / Binary Process</span>
+      <span id="st-2" class="st-chip">3. Export Ready</span>
+    </div>
+    <button id="btn-loader-cancel" class="btn sm glass" type="button">Cancel</button>
+  </div>
+
+  <div id="toast-bar" class="toast hidden"></div>
+
+  <header class="top-bar">
+    <div class="brand">
+      <div class="brand-orb" aria-hidden="true"></div>
+      <div>
+        <div class="brand-title">OMNIFORGE <span>STUDIO 3D</span></div>
+        <div class="brand-sub">Watermark Cleaner · URL Media Extractor · All-Format Converter</div>
+      </div>
+    </div>
+    <div class="pill-live" id="ad-live-badge">100% BROWSER ENGINE · SAFE ADS</div>
+  </header>
+
+  <main class="shell">
+    <section class="hero">
+      <div class="hero-tag">THREE.JS 3D MOTION · ZERO SERVER UPLOAD FOR MEDIA FILES</div>
+      <h1>Remove Watermarks, Extract URL Media &amp; Convert <span class="grad">All Formats Instantly</span></h1>
+      <p>
+        Apni images/videos se corner stamps ya blemishes saaf karo, public URLs se Video/Music/Images inspect karke save karo, ya PNG/JPG/WebP/BMP/ICO/PDF, MP3/WAV, WebM aur JSON/CSV/ZIP bina upload ke turant convert karo.
+      </p>
+    </section>
+
+    <nav class="tabs-bar" aria-label="Studio modules">
+      <button class="tab-btn active" data-tab="wm" type="button" data-ad-action="1">Watermark &amp; Spot Remover</button>
+      <button class="tab-btn" data-tab="url" type="button" data-ad-action="1">URL → Video / Music / Image / Files</button>
+      <button class="tab-btn" data-tab="conv" type="button" data-ad-action="1">All-Format File Converter</button>
+      <button class="tab-btn" data-tab="motion" type="button" data-ad-action="1">3D &amp; Fal.ai Motion Studio</button>
+    </nav>
+
+    <!-- TAB 1: WATERMARK REMOVER -->
+    <section id="panel-wm" class="studio-panel">
+      <div class="two-col">
+        <div class="card">
+          <h2>Image Watermark &amp; Object Cleaner</h2>
+          <p class="muted">Use only on your own images or licensed assets. Paint over watermark/logo &amp; run texture diffusion.</p>
+          <div class="row">
+            <input id="wm-file-in" type="file" accept="image/*" class="in-dark" style="max-width:250px;" />
+            <button id="btn-wm-sample" class="btn sm glass" type="button">Load Sample Photo</button>
+          </div>
+          <div class="row">
+            <button id="btn-tool-brush" class="btn sm glass active" type="button">Brush</button>
+            <button id="btn-tool-box" class="btn sm glass" type="button">Box Select</button>
+            <label style="font-size:12px;color:var(--muted);">Size: <b id="lbl-brush">28px</b>
+              <input id="rng-brush" type="range" min="6" max="90" value="28" />
+            </label>
+            <button id="btn-wm-undo" class="btn sm glass" type="button">Undo</button>
+            <button id="btn-wm-clear-mask" class="btn sm glass" type="button">Clear Mask</button>
+          </div>
+          <div class="canvas-stage">
+            <canvas id="wm-canvas"></canvas>
+            <canvas id="wm-mask-canvas"></canvas>
+            <div id="wm-empty-hint" class="empty-hint">Upload Image OR click <b>Load Sample Photo</b> to paint &amp; erase watermarks cleanly.</div>
+          </div>
+          <div class="row">
+            <select id="sel-wm-engine" class="sel-dark" title="Choose Neural AI (No Blur) or Instant Diffusion">
+              <option value="migan" selected>Real AI Neural Fill (MI-GAN ONNX · No Blur)</option>
+              <option value="diffusion">Instant Border Diffusion (Offline)</option>
+            </select>
+            <button id="btn-wm-clean" class="btn accent" type="button" data-ad-action="1">Clean Watermark Now</button>
+            <button id="btn-wm-compare" class="btn glass" type="button">Hold to Compare Original</button>
+            <select id="sel-wm-fmt" class="sel-dark">
+              <option value="image/png">Export PNG</option>
+              <option value="image/jpeg">Export JPG</option>
+              <option value="image/webp">Export WebP</option>
+            </select>
+            <button id="btn-wm-export" class="btn pink" type="button" data-ad-action="1">Download Clean Image</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Video Corner Logo / Stamp Cleaner</h2>
+          <p class="muted">Upload MP4/WebM clip, adjust the mask box % over the corner stamp, and render clean WebM directly in browser.</p>
+          <input id="vid-wm-file" type="file" accept="video/*" class="in-dark" />
+          <video id="vid-wm-src" class="hidden" playsinline></video>
+          <div class="row">
+            <label style="font-size:12px;">X% <input id="vw-x" type="range" min="0" max="90" value="65" /></label>
+            <label style="font-size:12px;">Y% <input id="vw-y" type="range" min="0" max="90" value="80" /></label>
+            <label style="font-size:12px;">W% <input id="vw-w" type="range" min="5" max="60" value="30" /></label>
+            <label style="font-size:12px;">H% <input id="vw-h" type="range" min="5" max="50" value="14" /></label>
+            <label style="font-size:12px;"><input id="chk-vid-apply" type="checkbox" checked /> Live Clean Fill</label>
+          </div>
+          <div class="canvas-stage" style="min-height:240px;">
+            <canvas id="vid-wm-canvas" width="640" height="360" style="max-width:100%;max-height:340px;"></canvas>
+          </div>
+          <div class="row">
+            <button id="btn-vid-wm-export" class="btn accent" type="button" data-ad-action="1">Render &amp; Download Clean Video</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: URL -> VIDEO / MUSIC / IMAGE / FILES -->
+    <section id="panel-url" class="studio-panel hidden">
+      <div class="card">
+        <h2>URL → Video, Music, Image &amp; File Extractor</h2>
+        <p class="muted">Paste any direct public media URL (.mp4, .mp3, .wav, .png, .webp, .pdf, .zip) or public webpage URL to extract playable &amp; downloadable assets cleanly (only public non-DRM assets you have rights to access).</p>
+        <form id="url-form" class="row">
+          <input id="url-input" class="in-dark" style="flex:1;min-width:240px;" type="url" placeholder="https://example.com/page-or-media.mp4" required />
+          <button class="btn accent" type="submit" data-ad-action="1">Inspect &amp; Extract</button>
+        </form>
+        <hr style="border:0;border-top:1px solid rgba(255,255,255,0.08);margin:14px 0;" />
+        <div class="row">
+          <span style="font-size:13px;font-weight:700;">Public Domain Archive Search (0 API Key):</span>
+          <input id="arch-query" class="in-dark" style="max-width:220px;" type="text" placeholder="lofi, nature, cyberpunk..." />
+          <select id="arch-type" class="sel-dark">
+            <option value="audio">Music / Audio (MP3)</option>
+            <option value="movies">Video (MP4)</option>
+            <option value="image">Images (PNG/JPG)</option>
+          </select>
+          <button id="btn-arch-search" class="btn pink" type="button" data-ad-action="1">Search Free Media</button>
+        </div>
+        <div id="url-results" class="media-grid">
+          <div class="muted">Paste a URL above or click <b>Search Free Media</b> to preview &amp; download Video, Music, Images &amp; Files.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: ALL-FORMAT CONVERTER -->
+    <section id="panel-conv" class="studio-panel hidden">
+      <div class="two-col">
+        <div class="card">
+          <h2>Images → PNG / JPG / WebP / BMP / ICO / PDF</h2>
+          <p class="muted">Batch convert single or multiple images cleanly (multiple outputs auto-pack as .zip).</p>
+          <input id="conv-img-files" type="file" accept="image/*" multiple class="in-dark" />
+          <div class="row">
+            <select id="conv-img-fmt" class="sel-dark">
+              <option value="image/webp">WebP (Ultra Light)</option>
+              <option value="image/png">PNG (Lossless)</option>
+              <option value="image/jpeg">JPEG (Photo)</option>
+              <option value="bmp">BMP (24-bit Bitmap)</option>
+              <option value="ico">ICO (App Icon)</option>
+              <option value="pdf">PDF (Document)</option>
+            </select>
+            <input id="conv-img-width" type="number" class="in-dark" style="max-width:130px;" placeholder="Max W (0=orig)" value="0" />
+            <input id="conv-img-qual" type="number" class="in-dark" style="max-width:95px;" min="10" max="100" value="92" />
+            <button id="btn-conv-img" class="btn accent" type="button" data-ad-action="1">Convert Images</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Video / Audio → MP3 Music or WAV PCM</h2>
+          <p class="muted">Extract crisp audio from any MP4/WebM video OR convert audio with volume boost.</p>
+          <input id="conv-aud-file" type="file" accept="audio/*,video/*" class="in-dark" />
+          <div class="row">
+            <select id="conv-aud-fmt" class="sel-dark">
+              <option value="mp3">MP3 (192 kbps Music)</option>
+              <option value="wav">WAV (Lossless PCM)</option>
+            </select>
+            <label style="font-size:12px;">Gain % <input id="conv-aud-gain" type="number" class="in-dark" style="max-width:85px;" value="100" min="10" max="300" /></label>
+            <button id="btn-conv-aud" class="btn pink" type="button" data-ad-action="1">Convert Audio</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Video Studio (Compress / Mute / Frame PNG)</h2>
+          <p class="muted">Browser-native video processor: compress 720p WebM, 1.5x speed, or snapshot frame.</p>
+          <input id="conv-vid-file" type="file" accept="video/*" class="in-dark" />
+          <div class="row">
+            <select id="conv-vid-mode" class="sel-dark">
+              <option value="720p">Compress + Mute (720p WebM)</option>
+              <option value="fast">1.5x Speed WebM</option>
+              <option value="frame">Extract HD Frame (PNG)</option>
+            </select>
+            <button id="btn-conv-vid" class="btn accent" type="button" data-ad-action="1">Process Video</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Docs, Data &amp; Batch ZIP Archiver</h2>
+          <p class="muted">Convert JSON ↔ CSV ↔ TSV ↔ Markdown ↔ HTML ↔ Base64 ↔ PDF, or bundle any files to ZIP.</p>
+          <textarea id="data-in" class="in-dark" rows="4" placeholder='[{"tool":"OmniForge","speed":"60fps"}] or CSV rows or plain text...'></textarea>
+          <div class="row">
+            <select id="conv-data-fmt" class="sel-dark">
+              <option value="csv">To CSV</option>
+              <option value="json">To JSON</option>
+              <option value="md">To Markdown Table</option>
+              <option value="tsv">To TSV</option>
+              <option value="html">To HTML Page</option>
+              <option value="pdf">Text to PDF</option>
+              <option value="base64">Encode Base64</option>
+              <option value="decode64">Decode Base64</option>
+            </select>
+            <button id="btn-conv-data" class="btn accent" type="button" data-ad-action="1">Convert &amp; Download</button>
+          </div>
+          <textarea id="data-out" class="in-dark" rows="2" placeholder="Converted preview..." style="margin-top:8px;" readonly></textarea>
+          <hr style="border:0;border-top:1px solid rgba(255,255,255,0.08);margin:12px 0;" />
+          <div class="row">
+            <input id="zip-files-in" type="file" multiple class="in-dark" style="max-width:250px;" />
+            <button id="btn-build-zip" class="btn pink" type="button" data-ad-action="1">Create .ZIP Archive</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: 3D & FAL.AI MOTION STUDIO -->
+    <section id="panel-motion" class="studio-panel hidden">
+      <div class="card">
+        <h2>Interactive Three.js 3D Motion + Optional Fal.ai Video API</h2>
+        <p class="muted">
+          Page background mein real-time Three.js 3D TorusKnot + lighting bina kisi API key ke 60FPS chal raha hai (mouse move aur scroll karke dekho!). Agar user-generated AI realistic motion video banana ho to apni Fal.ai key niche paste karo (sirf browser <code>localStorage</code> mein rehti hai).
+        </p>
+        <div class="row">
+          <input id="fal-key-in" type="password" class="in-dark" style="max-width:300px;" placeholder="Optional Fal.ai API Key..." />
+          <input id="fal-prompt-in" type="text" class="in-dark" style="flex:1;min-width:240px;" placeholder="Cinematic neon cyberpunk robot running in rain, 4k..." />
+          <button id="btn-fal-run" class="btn accent" type="button" data-ad-action="1">Generate Motion Video</button>
+        </div>
+        <div id="fal-out" style="margin-top:12px;"></div>
+      </div>
+    </section>
+
+    <section class="card faq-card">
+      <h2>Quick FAQ &amp; SEO Guide</h2>
+      <details open>
+        <summary>Does OmniForge upload my photos, videos, or documents to a server?</summary>
+        <p class="muted">No — Watermark Removal, Image/PDF/ICO/BMP, Audio MP3/WAV, Video transcoding, and ZIP creation run 100% locally inside your browser using Canvas, WebAudio, and binary encoders.</p>
+      </details>
+      <details>
+        <summary>How does the 3D motion background work without lagging or API keys?</summary>
+        <p class="muted">OmniForge renders a hardware-accelerated Three.js 3D TorusKnot + point lighting scene that tracks mouse parallax and scroll, with automatic 2D projection fallback for low-GPU devices.</p>
+      </details>
+      <div class="cross-hub">
+        <span><b>Network Studios:</b></span>
+        <a href="https://goldpulse-tools.vercel.app/" target="_blank" rel="noopener">GoldPulse Utilities</a>
+        <a href="https://promptforge-ai.vercel.app/" target="_blank" rel="noopener">PromptForge AI</a>
+        <a href="https://cricketx-esports.vercel.app/" target="_blank" rel="noopener">CricketX Gaming</a>
+        <a href="https://hypercast-studio.vercel.app/" target="_blank" rel="noopener">HyperCast 1080p60</a>
+        <a href="https://pocketverse-hub.vercel.app/" target="_blank" rel="noopener">PocketVerse Hub</a>
+      </div>
+    </section>
+  </main>
+
+  <script defer src="motion3d.js"></script>
+  <script defer src="encoders.js"></script>
+  <script defer src="app.js"></script>
+</body>
+</html>
