@@ -127,11 +127,16 @@ html, body {
 
 .in-dark, .sel-dark, textarea.in-dark {
   width: 100%; padding: 10px 12px; border-radius: 10px;
-  background: #080d1a; color: var(--text);
+  background: #080d1a; color: var(--text); color-scheme: dark;
   border: 1px solid rgba(56,189,248,0.3); font-size: 13.5px; outline: none;
 }
 .in-dark:focus, .sel-dark:focus { border-color: var(--cyan); box-shadow: 0 0 16px rgba(34,211,238,0.22); }
-.sel-dark { width: auto; min-width: 150px; }
+.sel-dark {
+  width: auto; min-width: 150px; padding-right: 32px;
+  -webkit-appearance: none; appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%2322d3ee' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 11px center;
+}
 
 .canvas-stage {
   position: relative; width: 100%; min-height: 300px; max-height: 520px;
