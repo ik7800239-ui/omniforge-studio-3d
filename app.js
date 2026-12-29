@@ -247,6 +247,16 @@
 
   async function ensureMiganSession(signal) {
     if (miganSession) return miganSession;
+    if (!window.ort) {
+      setProgress(2, "Loading Neural Runtime", "Booting ONNX Runtime Web...", 0);
+      await new Promise((res, rej) => {
+        const sc = document.createElement("script");
+        sc.src = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.19.2/dist/ort.min.js";
+        sc.onload = res;
+        sc.onerror = () => rej(new Error("ONNX Runtime Web load failed."));
+        document.head.appendChild(sc);
+      });
+    }
     if (!window.ort) throw new Error("ONNX Runtime Web not loaded.");
     window.ort.env.wasm.wasmPaths = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.19.2/dist/";
 
