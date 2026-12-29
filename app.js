@@ -298,7 +298,23 @@
     const px = new Uint8ClampedArray(src.data);
     const originalMask = new Uint8Array(mask);
     const known = new Uint8Array(w * h);
-    for (let i = 0; i < w * h; i++) known[i] = mask[i] ? 0 : 1;
+    let minX = w, maxX = 0, minY = h, maxY = 0;
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        const i = y * w + x;
+        if (mask[i]) {
+          known[i] = 0;
+          if (x < minX) minX = x;
+          if (x > maxX) maxX = x;
+          if (y < minY) minY = y;
+          if (y > maxY) maxY = y;
+        } else {
+          known[i] = 1;
+        }
+      }
+    }
+    const y0 = Math.max(1, minY - 2), y1 = Math.min(h - 2, maxY + 2);
+    const x0 = Math.max(1, minX - 2), x1 = Math.min(w - 2, maxX + 2);
 
     const dirs = [-1, 1, -w, w, -w - 1, -w + 1, w - 1, w + 1];
     let remaining = maskedCount;
@@ -306,8 +322,8 @@
     while (remaining > 0 && iter < 420) {
       iter++;
       const nextFill = [];
-      for (let y = 1; y < h - 1; y++) {
-        for (let x = 1; x < w - 1; x++) {
+      for (let y = y0; y <= y1; y++) {
+        for (let x = x0; x <= x1; x++) {
           const idx = y * w + x;
           if (known[idx]) continue;
           let r = 0, g = 0, b = 0, wt = 0;
@@ -331,8 +347,8 @@
     }
     const temp = new Uint8ClampedArray(px);
     for (let pass = 0; pass < 3; pass++) {
-      for (let y = 1; y < h - 1; y++) {
-        for (let x = 1; x < w - 1; x++) {
+      for (let y = y0; y <= y1; y++) {
+        for (let x = x0; x <= x1; x++) {
           const idx = y * w + x;
           if (!originalMask[idx]) continue;
           let r = 0, g = 0, b = 0;
